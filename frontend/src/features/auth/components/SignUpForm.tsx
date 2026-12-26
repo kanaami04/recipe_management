@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Controller, useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -23,6 +23,7 @@ import { signUpFormSchema, type SignUpFormValues } from '../schema/signUpFormSch
 
 export function SignUpForm() {
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
 
   const {
     control,
@@ -39,10 +40,14 @@ export function SignUpForm() {
     ...registerMutation(),
     onSuccess: async (_data, variables) => {
       const { email, password } = variables.body!
+      // 前のユーザーのキャッシュを破棄する。login の後だと、
+      // 新しい token で始まった user_info の取得まで消すおそれがあるので先に呼ぶ。
+      queryClient.clear()
       try {
         await login(email, password)
         navigate('/top')
-      } catch {
+      } catch (error) {
+        console.error(error)
         // 登録は成功。自動ログインに失敗した場合はログイン画面へ誘導する。
         toast.success('登録しました。ログインしてください')
         navigate('/')

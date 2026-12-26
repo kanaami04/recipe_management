@@ -1,12 +1,18 @@
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 
+import { clearAccessToken } from '@/shared/auth/tokenStore'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, screen, userEvent, waitFor } from '@/test/renderWithProviders'
 
 import { SignUpForm } from './SignUpForm'
 
 describe('SignUpForm', () => {
+  beforeEach(() => {
+    window.history.pushState({}, '', '/signup')
+    clearAccessToken()
+  })
+
   it('登録に成功した時、入力した email と password でログインし、/top へ移ること。', async () => {
     // Arrange
     let loginBody: unknown
