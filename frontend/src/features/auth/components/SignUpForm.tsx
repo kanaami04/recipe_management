@@ -38,9 +38,9 @@ export function SignUpForm() {
   const register = useMutation({
     ...registerMutation(),
     onSuccess: async (_data, variables) => {
-      const { username, password } = variables.body!
+      const { email, password } = variables.body!
       try {
-        await login(username, password)
+        await login(email, password)
         navigate('/top')
       } catch {
         // 登録は成功。自動ログインに失敗した場合はログイン画面へ誘導する。
