@@ -47,7 +47,8 @@ export function SignUpForm() {
         await login(email, password)
         navigate('/top')
       } catch (error) {
-        console.error(error)
+        // AxiosError は送信した password を含むので、メッセージだけを残す。
+        console.error('自動ログインに失敗しました', error instanceof Error ? error.message : error)
         // 登録は成功。自動ログインに失敗した場合はログイン画面へ誘導する。
         toast.success('登録しました。ログインしてください')
         navigate('/')
