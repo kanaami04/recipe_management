@@ -29,8 +29,8 @@ CloudFront
    ```
 3. **マイグレーション**(スキーマ変更時も同じ):
    ```bash
-   cd ../api
-   DATABASE_URL='<session pooler の接続文字列>?sslmode=require' go run . -migrate
+   # api/.env.migrate に DATABASE_URL='<session pooler の接続文字列>?sslmode=require' を書いてから流す
+   mise run migrate
    ```
    DDL は transaction pooler では実行しないこと。
 4. **CDK bootstrap**(AWS アカウントに一度だけ):
@@ -39,7 +39,7 @@ CloudFront
    ```
 5. **デプロイ**:
    ```bash
-   mise run deploy   # build-lambda + build-web → cdk deploy
+   mise run deploy   # migrate + build-lambda + build-web → cdk deploy
    ```
 6. **CORS_ORIGIN の反映**(初回のみ)。出力された `RecipeStack.Url` を使って:
    ```bash
@@ -150,7 +150,7 @@ GitHub アプリ → 対象リポジトリ → Actions → **Deploy** → Run wo
 URL=https://xxxx.cloudfront.net
 # 登録 → ログイン(Set-Cookie: refresh_token に Secure が付くこと)
 curl -si -X POST "$URL/api/token/" -H 'Content-Type: application/json' \
-  -H 'X-Requested-With: XMLHttpRequest' -d '{"username":"...","password":"..."}'
+  -H 'X-Requested-With: XMLHttpRequest' -d '{"email":"...","password":"..."}'
 # Function URL 直叩きが 403 になること(出力 ApiFunctionUrl を使用)
 curl -s -o /dev/null -w '%{http_code}\n' "$FUNCTION_URL/api/label/"
 ```

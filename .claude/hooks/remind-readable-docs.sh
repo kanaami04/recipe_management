@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # PostToolUse(Edit|Write|MultiEdit) 用。Markdown ドキュメントを編集したとき、
-# readable-docs スキルの作法に沿っているか確認するよう Claude に促す。
+# readable-docs・readable-japanese スキルの作法に沿っているか確認するよう Claude に促す。
 #
-# 目的: readable-docs のスキル自動起動は確率的で、素の .md 編集では発火しにくい。
+# 目的: スキルの自動起動は確率的で、素の .md 編集では発火しにくい。
 #   フックで決定的にリマインドし、文章作法の適用漏れを下支えする。
 # 方針: ブロックしない。additionalContext で助言するだけ(常に exit 0)。
 #   ノイズを避けるため、1 セッションにつき最初の 1 回だけ通知する。
@@ -31,7 +31,7 @@ marker="${TMPDIR:-/tmp}/readable-docs-reminded.${session}"
 jq -n '{
   hookSpecificOutput: {
     hookEventName: "PostToolUse",
-    additionalContext: "Markdown ドキュメントを編集しました。readable-docs スキルをまだ読んでいなければ Skill ツールで読み込み、その文章作法に沿っているか確認して必要なら整えてください。"
+    additionalContext: "Markdown ドキュメントを編集しました。readable-docs と readable-japanese のスキルをまだ読んでいなければ Skill ツールで読み込み、その文章作法に沿っているか確認して必要なら整えてください。"
   }
 }'
 exit 0
