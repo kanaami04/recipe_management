@@ -120,6 +120,37 @@ test('サインアップするとそのままログインして一覧へ遷移�
   await expect(page.getByText('カレー')).toBeVisible()
 })
 
+test('ログイン中に別ユーザーを登録すると前のユーザーの情報が残らない', async ({ page }) => {
+  // Arrange: ログインした email ごとにトークンと user_info を返し分ける(後勝ちで上書き)
+  await mockApi(page)
+  await page.route('**/api/token/', (route) =>
+    route.fulfill({ status: 200, json: { access: route.request().postDataJSON().email } }),
+  )
+  await page.route('**/api/user_info/', (route) => {
+    const username =
+      route.request().headers()['authorization'] === 'Bearer hanako@example.com' ? 'hanako' : 'taro'
+    return route.fulfill({
+      status: 200,
+      json: { id: `u-${username}`, username, email: `${username}@example.com` },
+    })
+  })
+  await login(page)
+  await expect(page.getByText('taro', { exact: true })).toBeVisible()
+
+  // Act: 再読み込みせず(SPA 内の遷移で)ログイン画面へ戻り、別ユーザーを登録する
+  await page.goBack()
+  await page.getByRole('button', { name: '新規登録' }).click()
+  await page.fill('#username', 'hanako')
+  await page.fill('#email', 'hanako@example.com')
+  await page.fill('#password', 'password123')
+  await page.getByRole('button', { name: '登録' }).click()
+
+  // Assert
+  await expect(page).toHaveURL(/\/top$/)
+  await expect(page.getByText('hanako', { exact: true })).toBeVisible()
+  await expect(page.getByText('taro', { exact: true })).toHaveCount(0)
+})
+
 test('レシピを新規作成すると成功トーストが出る', async ({ page }) => {
   // Arrange
   await mockApi(page)
